@@ -1284,11 +1284,255 @@ class tblDealCategoryLink(models.Model):
 
     class Meta:
         db_table = 'tblDealCategoryLink'
+    
+
+class tblDeathCertificate(models.Model):
+    death_certificate_id = models.AutoField(primary_key=True)
+    patient_name = models.CharField(max_length=120,null=True,blank=True)
+    patient_age = models.IntegerField(null=True,blank=True)
+    patient_gender = models.IntegerField(null=True,blank=True)
+    issue_date = models.DateTimeField(null=True,blank=True)
+    death_date = models.DateTimeField(null=True,blank=True)
+    Doctor_name = models.CharField(max_length=255,null=True,blank=True)
+    clinic_name = models.CharField(max_length=255,null=True,blank=True)
+    immediate_cause = models.TextField(null=True,blank=True)
+    antendent_cause = models.TextField(null=True,blank=True)
+    condition_cause = models.TextField(null=True,blank=True)
+    other = models.TextField(null=True,blank=True)
+    onset_to_death_interval = models.CharField(max_length=255,null=True,blank=True) #Interval between onset and death approx.
+    manner_of_death = models.TextField(null=True,blank=True)
+    relative_name = models.CharField(max_length=255,null=True,blank=True)
+    relation_with_patient = models.CharField(max_length=255,null=True,blank=True)
+    address = models.TextField(null=True,blank=True)
+    pregnancy_related_death = models.IntegerField(default=0)# 0=No , detailed explain=If deceased was a female, was pregnancy the death associated with? 
+    delivery_status = models.IntegerField(default=0) # 0=No , detailed explain=If yes, was there a delivery? 
+    doctor_id = models.ForeignKey(Tbldoctors,on_delete=models.SET_NULL, null=True,related_name="deathcertificate_doctor_id")
+    location_id = models.ForeignKey(Tbldoctorlocations,on_delete=models.SET_NULL, null=True,related_name="deathcertificate_location_id")
+    treatment_Starton = models.DateField(null=True,blank=True)
+    treatment_Endon = models.DateField(null=True,blank=True)
+    CreatedOn = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    LastModifiedBy = models.IntegerField(null=True,blank=True)
+    LastModifiedOn = models.DateTimeField(auto_now=True, null=True, blank=True)
+    IsDeleted = models.IntegerField(default=0)
+    DeletedOn = models.DateTimeField(auto_now=True, null=True, blank=True)
+    DeletedBy = models.IntegerField(null=True,blank=True)
+
+    class Meta:
+        db_table = 'tblDeathCertificate'
+
+
+class tblCertificateMaster(models.Model):
+    CertificateMaster_id = models.AutoField(primary_key=True)
+    Certificate_Type = models.IntegerField() # 1=Fitness , 2=unfit , 3=Medical Leave , 4=light Work and can be extended if required.
+    Certificate_body = models.TextField() #as per the certificate Type body will be added.
+    CreatedOn = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    LastModifiedBy = models.IntegerField(null=True,blank=True)
+    LastModifiedOn = models.DateTimeField(auto_now=True, null=True, blank=True)
+    IsDeleted = models.IntegerField(default=0)
+    DeletedOn = models.DateTimeField(auto_now=True, null=True, blank=True)
+    DeletedBy = models.IntegerField(null=True,blank=True)
+
+    class Meta:
+        db_table = 'tblCertificateMaster'
+
+
+class tblCertificateIssue(models.Model):
+    CertificateIssue_id = models.AutoField(primary_key=True)
+    patient_name = models.CharField(max_length=120,null=True,blank=True)
+    patient_age = models.IntegerField(null=True,blank=True)
+    patient_gender = models.IntegerField(null=True,blank=True)
+    issue_date = models.DateTimeField(null=True,blank=True)
+    Doctor_name = models.CharField(max_length=255,null=True,blank=True)
+    clinic_name = models.CharField(max_length=255,null=True,blank=True)
+    IssueCertificate_Type = models.IntegerField()
+    IssueCertificate_body = models.TextField()
+    patient_id = models.IntegerField(null=True,blank=True)
+    doctor_id = models.ForeignKey(Tbldoctors,on_delete=models.SET_NULL, null=True,related_name="CertificateIssue_doctor_id")
+    location_id = models.ForeignKey(Tbldoctorlocations,on_delete=models.SET_NULL, null=True,related_name="CertificateIssue_location_id")
+    leave_Starton = models.DateField(null=True,blank=True)
+    leave_Endon = models.DateField(null=True,blank=True)
+    CreatedOn = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    LastModifiedBy = models.IntegerField(null=True,blank=True)
+    LastModifiedOn = models.DateTimeField(auto_now=True, null=True, blank=True)
+    IsDeleted = models.IntegerField(default=0)
+    DeletedOn = models.DateTimeField(auto_now=True, null=True, blank=True)
+    DeletedBy = models.IntegerField(null=True,blank=True)
+
+    class Meta:
+        db_table = 'tblCertificateIssue'
 
 
 
+##################################################TblDayCareMedication
+class TblDayCareMedication(models.Model):
+    DaycareMedication_id = models.AutoField(primary_key=True)
+    doctor_id = models.ForeignKey(Tbldoctors, on_delete=models.SET_NULL, null=True,related_name="tblDayCareMedication_doctor_id")
+    location_id = models.ForeignKey(Tbldoctorlocations, on_delete=models.SET_NULL, null=True,related_name="tblDayCareMedication_location_id")
+    patient_id = models.ForeignKey(Tblpatients, on_delete=models.SET_NULL, null=True,related_name="tblDayCareMedication_patient_id")
+    patient_status = models.IntegerField()
+    consultation_id = models.ForeignKey(Tblconsultations, on_delete=models.SET_NULL, null=True,related_name="tblDayCareMedication_consultation_id")
+    prescription_id = models.ForeignKey(Tblprescriptions, on_delete=models.SET_NULL, null=True,related_name="tblDayCareMedication_prescription_id")
+    medication_datetime = models.DateTimeField(null=True, blank=True)
+    medicine_id = models.IntegerField(null=True,blank=True)
+    medicine_form = models.CharField(max_length=5,null=True,blank=True)
+    medicine_name = models.CharField(max_length=100,null=True,blank=True)
+    medicine_doses = models.TextField(blank=True, null=True)
+    medicine_instruction_id = models.IntegerField(blank=True, null=True)
+    medicine_category = models.IntegerField(blank=True, null=True)
+    medicine_price = models.FloatField(default=0.0, null=True, blank=True)
+    medicine_qty = models.IntegerField(default=0, null=True, blank=True)
+    total_amount = models.FloatField(default=0.0, null=True, blank=True)
+    last_modified_by = models.IntegerField(null=True, blank=True)
+    is_deleted = models.IntegerField(default=0)
+    deleted_on = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.IntegerField(null=True, blank=True)
+    deleted_reason = models.CharField(max_length=100, blank=True, null=True)
+    created_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    last_modified_on = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    class Meta:
+        db_table = 'tblDayCareMedication'
 
 
+class TblBillHeader(models.Model):
+    billHeader_id = models.AutoField(primary_key=True)
+    doctor_id = models.ForeignKey(Tbldoctors, on_delete=models.SET_NULL, null=True,related_name="TblBillHeader_doctor_id")
+    location_id = models.ForeignKey(Tbldoctorlocations, on_delete=models.SET_NULL, null=True,related_name="TblBillHeader_location_id")
+    patient_id = models.ForeignKey(Tblpatients, on_delete=models.SET_NULL, null=True,related_name="TblBillHeader_patient_id")
+    patient_status = models.IntegerField(null=True,blank=True)
+    consultation_id = models.ForeignKey(Tblconsultations, on_delete=models.SET_NULL, null=True,related_name="TblBillHeader_consultation_id")
+    prescription_id = models.ForeignKey(Tblprescriptions, on_delete=models.SET_NULL, null=True,related_name="TblBillHeader_prescription_id")
+    billpaid_datetime = models.DateTimeField(null=True, blank=True)
+    total_bill_amount = models.FloatField(default=0.0,null=True,blank=True)
+    SGST = models.FloatField(default=0.0,null=True,blank=True)
+    CGST = models.FloatField(default=0.0,null=True,blank=True)
+    Total_bill_payable = models.FloatField(default=0.0,null=True,blank=True)
+    discount_amount = models.FloatField(default=0.0,null=True,blank=True)
+    Total_bill_paid = models.FloatField(default=0.0,null=True,blank=True)
+    payment_mode = models.IntegerField(null=True,blank=True) #0=cash , 1=online ,2=bank to bank
+    transaction_no = models.CharField(max_length=100,null=True,blank=True)
+    billpayer_name = models.CharField(max_length=100,null=True,blank=True)
+    billpayer_mobno = models.CharField(max_length=15,null=True,blank=True)
+    bill_status = models.IntegerField(default=0,null=True,blank=True) # 0=bill generated but not paid ,1=bill paid
+    bill_type= models.IntegerField(null=True,blank=True) # 1=Daycare , 2=IPD
+    bill_document = models.CharField(max_length=100,null=True,blank=True)
+    last_modified_by = models.IntegerField(null=True, blank=True)
+    is_deleted = models.IntegerField(default=0)
+    deleted_on = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.IntegerField(null=True, blank=True)
+    deleted_reason = models.CharField(max_length=100, blank=True, null=True)
+    created_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    last_modified_on = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    class Meta:
+        db_table = 'tblBillHeader'
 
 
+class MedicineReminder(models.Model):
+    medicineremainder_id = models.AutoField(primary_key=True)
+    consultation_id = models.IntegerField()
+    patient_medication_id = models.IntegerField()
+    patient_id = models.IntegerField()
+    medicine_name = models.CharField(max_length=255)
+    date = models.DateField()
+    morning = models.TimeField(null=True, blank=True)
+    afternoon = models.TimeField(null=True, blank=True)
+    night = models.TimeField(null=True, blank=True)
+    remainder_response = models.IntegerField(null=True,blank=True) # medicine taken or not
+    remainder_send = models.BooleanField(default=False) # remainder or notification send or not
+    last_modified_by = models.IntegerField(null=True, blank=True)
+    is_deleted = models.IntegerField(default=0)
+    deleted_on = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.IntegerField(null=True, blank=True)
+    deleted_reason = models.CharField(max_length=100, blank=True, null=True)
+    created_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    last_modified_on = models.DateTimeField(auto_now=True, null=True, blank=True)
 
+
+    class Meta:
+        db_table = 'MedicineRemainder'
+
+
+class SavedFCMDevice(models.Model):
+    device_id = models.AutoField(primary_key=True)
+    app_id = models.IntegerField(null=True, blank=True, default=0)
+    userId= models.BigIntegerField()
+    active = models.BooleanField(default=True)
+    created_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    username = models.CharField(max_length=250, null=True, blank=True)
+    type = models.CharField(max_length=20, null=True, blank=True)
+    version = models.CharField(max_length=250, null=True, blank=True)
+    browser = models.CharField(max_length=250, null=True, blank=True)
+    registration_id = models.CharField(max_length=255, null=True, blank=True) #FCM token
+    # Add other custom fields here if needed
+
+    def _str_(self):
+        return str(self.device_id)
+
+    class Meta:
+        db_table = "SavedFCMDevice"
+           
+        
+class AddedNotificationCRM(models.Model):
+    notification_id = models.AutoField(primary_key=True)
+    userId = models.BigIntegerField()
+    fcm_token = models.CharField(max_length=255, null=True, blank=True)
+    notification_icon = models.FileField(blank=True, null=True, upload_to='notification/qr_notification_icon/', max_length=2000)
+    notification_image = models.FileField(blank=True, null=True, upload_to='notification/qr_notification_image/', max_length=2000)
+    notification_title = models.CharField(max_length=255, null=True, blank=True)
+    notification_body = models.TextField(null=True, blank=True)
+    notification_action = models.CharField(max_length=255, null=True, blank=True)
+    notification_time = models.DateTimeField(null=True)
+    notification_send = models.DateTimeField(null=True)
+    notification_delivered = models.DateTimeField(null=True)
+    notification_read = models.DateTimeField(null=True)
+    notification_status = models.CharField(max_length=255, null=True, blank=True)
+    notification_category = models.CharField(max_length=255, null=True, blank=True)
+    is_deleted = models.IntegerField(default=0)
+    deleted_on = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.IntegerField(null=True, blank=True)
+    deleted_reason = models.CharField(max_length=100, blank=True, null=True)
+    created_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    last_modified_on = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    def _str_(self):
+        return str(self.notification_id)
+    
+    class Meta:
+        db_table = "AddedNotificationCRM"
+
+class EmergencyGroupDoctors(models.Model):
+    emergency_groupdoctor_id = models.AutoField(primary_key=True)
+    doctor_id = models.ForeignKey(Tbldoctors, on_delete=models.SET_NULL, null=True,related_name="Emergencygroup_doctors_doctor_id")
+    doctor_name = models.CharField(max_length=255, null=True, blank=True)
+    doctor_mobileno = models.CharField(max_length=15,null=True,blank=True)
+    is_deleted = models.IntegerField(default=0)
+    deleted_on = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.IntegerField(null=True, blank=True)
+    deleted_reason = models.CharField(max_length=100, blank=True, null=True)
+    created_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    last_modified_on = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    class Meta:
+        db_table = 'EmergencyGroupDoctors'
+
+class EmergencySupportMessage(models.Model):
+    emergency_supportmessage_id = models.AutoField(primary_key=True)
+    doctor_id = models.ForeignKey(Tbldoctors, on_delete=models.SET_NULL, null=True,related_name="EmergencySupportMessage_doctor_id")
+    target_doctor = models.ForeignKey(EmergencyGroupDoctors, on_delete=models.SET_NULL, null=True,related_name="EmergencySupportMessage_EmergencyGroupDoctors_id")
+    target_doctor_name = models.CharField(max_length=255, null=True, blank=True)
+    target_doctor_mobileno = models.CharField(max_length=15,null=True,blank=True)
+    send_message = models.TextField(null=True,blank=True)
+    send_time = models.DateTimeField(null=True,blank=True)
+    patient_id = models.IntegerField(null=True,blank=True)
+    appointment_id = models.IntegerField(null=True,blank=True)
+    patient_name = models.CharField(max_length=255,null=True,blank=True)
+    is_deleted = models.IntegerField(default=0)
+    deleted_on = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.IntegerField(null=True, blank=True)
+    deleted_reason = models.CharField(max_length=100, blank=True, null=True)
+    created_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    last_modified_on = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    class Meta:
+        db_table = 'EmergencySupportMessage'

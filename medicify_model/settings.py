@@ -89,13 +89,26 @@ WSGI_APPLICATION = 'medicify_model.wsgi.application'
 #     }
 # }
 
+#########################For MAHI
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': 'db_gyaagl_vocabuli_medicify',
+#         'USER': 'postgres',
+#         'PASSWORD': 'Medicify@2024',
+#         'HOST': '13.233.211.102',
+#         'PORT': '5432',
+#     }
+# }
+
+####################For Dristhi
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'db_gyaagl_vocabuli_medicify',
+        'NAME': 'Drishti_medicify',
         'USER': 'postgres',
         'PASSWORD': 'Medicify@2024',
-        'HOST': '13.233.211.102',
+        'HOST': '15.206.32.93',
         'PORT': '5432',
     }
 }

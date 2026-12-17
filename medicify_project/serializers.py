@@ -418,3 +418,76 @@ class TblDealCategoryLinkSerializer(serializers.ModelSerializer):
     class Meta:
         model = tblDealCategoryLink
         fields = '__all__'
+
+# Serializer for tblDeathCertificate
+class TblDeathCertificateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = tblDeathCertificate
+        fields = '__all__'
+
+
+# Serializer for tblCertificateMaster
+class TblCertificateMasterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = tblCertificateMaster
+        fields = '__all__'
+    
+
+# Serializer for tblCertificateIssue
+class TblCertificateIssueSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = tblCertificateIssue
+        fields = '__all__'
+
+
+# Serializer for tblCertificateIssue
+class TblDayCareMedicationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TblDayCareMedication
+        fields = '__all__'
+
+# Serializer for tblCertificateIssue
+class TblBillHeaderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TblBillHeader
+        fields = '__all__'
+
+
+class MedicineReminderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MedicineReminder
+        fields = '__all__'
+
+
+class AddedNotificationCRMSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AddedNotificationCRM
+        fields = '__all__'
+        
+
+class SavedFCMDeviceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SavedFCMDevice
+        fields = '__all__'
+
+
+    def validate(self, data):
+        user_id = data.get('userId')
+        registration_id = data.get('registration_id')
+        app_id=data.get('app_id')
+        
+        if SavedFCMDevice.objects.filter(userId=user_id, registration_id=registration_id,app_id=app_id).exists():
+            raise serializers.ValidationError("This user and token combination already exists.")
+        
+        return data
+    
+
+class EmergencyGroupDoctorsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EmergencyGroupDoctors
+        fields = '__all__'
+
+class EmergencySupportMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EmergencySupportMessage
+        fields = '__all__'
