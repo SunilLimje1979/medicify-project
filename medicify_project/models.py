@@ -6,6 +6,7 @@
 #   * Remove `managed = False` lines if you wish to allow Django to create, modify, and delete the table
 # Feel free to rename the models, but don't rename db_table values or field names.
 from django.db import models
+import uuid
 
 
 class AuthGroup(models.Model):
@@ -1536,3 +1537,155 @@ class EmergencySupportMessage(models.Model):
 
     class Meta:
         db_table = 'EmergencySupportMessage'
+
+
+
+
+
+
+
+
+def generate_16_char_udid():
+    """१६ अक्षरी युनिक आयडी जनरेट करण्यासाठी"""
+    return uuid.uuid4().hex[:16].upper()
+
+
+class TblDoctorBrandProfile(models.Model):
+    profile_id = models.BigAutoField(primary_key=True)
+    udid = models.CharField(max_length=16, default=generate_16_char_udid, unique=True, editable=False, db_index=True)
+    
+    # Linked to Doctor and Location
+    doctor = models.ForeignKey(Tbldoctors, on_delete=models.CASCADE, related_name="brand_profiles", null=True, blank=True)
+    location = models.ForeignKey(Tbldoctorlocations, on_delete=models.CASCADE, null=True, blank=True)
+    
+    # Core Info
+    company_name = models.CharField(max_length=255, blank=True, null=True)
+    website_url = models.URLField(max_length=500, blank=True, null=True)
+    meta_description = models.TextField(blank=True, null=True)
+    about_text = models.TextField(blank=True, null=True)
+    services_summary = models.TextField(blank=True, null=True)
+    
+    # Branding
+    branding_colors = models.JSONField(default=dict, blank=True, null=True)
+    logo_url = models.TextField(blank=True, null=True)
+    brand_primary_color = models.CharField(max_length=50, default="#008373", blank=True, null=True)
+    brand_secondary_color = models.CharField(max_length=50, default="#1E293B", blank=True, null=True)
+    banner_template_image = models.CharField(max_length=500, blank=True, null=True)
+
+    # Digital Card Fields
+    card_template = models.CharField(max_length=50, default='classic_corporate', blank=True, null=True)
+    card_slug = models.SlugField(max_length=120, unique=True, blank=True, null=True)
+    card_language = models.CharField(max_length=10, default='en', blank=True, null=True)
+    is_card_published = models.BooleanField(default=False)
+    card_tagline = models.CharField(max_length=255, blank=True, null=True)
+    card_pitch = models.TextField(blank=True, null=True)
+    card_highlights = models.JSONField(default=list, blank=True, null=True)
+    card_phone = models.CharField(max_length=30, blank=True, null=True)
+    card_whatsapp = models.CharField(max_length=30, blank=True, null=True)
+    card_email = models.CharField(max_length=255, blank=True, null=True)
+    card_address = models.TextField(blank=True, null=True)
+    card_working_hours = models.CharField(max_length=255, blank=True, null=True)
+    
+    # Social Links
+    social_facebook = models.URLField(max_length=500, blank=True, null=True)
+    social_instagram = models.URLField(max_length=500, blank=True, null=True)
+    social_linkedin = models.URLField(max_length=500, blank=True, null=True)
+    share_card_image = models.CharField(max_length=500, blank=True, null=True)
+    social_credentials = models.JSONField(default=dict, blank=True, null=True)
+
+    # ==========================================
+    # AUDIT FIELDS (तुमच्या स्ट्रक्चरनुसार Epoch Values)
+    # ==========================================
+    createdon = models.BigIntegerField(null=True, blank=True)
+    createdby = models.IntegerField(null=True, blank=True)
+    lastmodifiedon = models.BigIntegerField(null=True, blank=True)
+    lastmodifiedby = models.IntegerField(null=True, blank=True)
+    isdeleted = models.IntegerField(default=0)
+    deletedon = models.BigIntegerField(null=True, blank=True)
+    deletedby = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'tbl_doctor_brand_profile'
+
+
+class TblDoctorBannerTemplate(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    profile = models.ForeignKey(TblDoctorBrandProfile, on_delete=models.CASCADE, related_name='banner_templates', to_field='udid')
+    template_name = models.CharField(max_length=255, blank=True, null=True)
+    template_image = models.CharField(max_length=500)
+    is_active = models.BooleanField(default=False)
+    
+    # AUDIT FIELDS
+    createdon = models.BigIntegerField(null=True, blank=True)
+    createdby = models.IntegerField(null=True, blank=True)
+    lastmodifiedon = models.BigIntegerField(null=True, blank=True)
+    lastmodifiedby = models.IntegerField(null=True, blank=True)
+    isdeleted = models.IntegerField(default=0)
+    deletedon = models.BigIntegerField(null=True, blank=True)
+    deletedby = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = "tbl_doctor_banner_template"
+
+
+class TblDoctorGeneratedSocialPost(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    profile = models.ForeignKey(TblDoctorBrandProfile, on_delete=models.CASCADE, related_name='posts', to_field='udid')
+    
+    post_title = models.CharField(max_length=255)
+    post_subject = models.TextField(blank=True, null=True)
+    focused_keywords = models.TextField(blank=True, null=True)
+    all_hashtags = models.TextField(blank=True, null=True)
+
+    caption_english = models.TextField(blank=True, null=True)
+    caption_hindi = models.TextField(blank=True, null=True)
+    caption_marathi = models.TextField(blank=True, null=True)
+
+    generated_banner_url = models.TextField(blank=True, null=True)
+    generated_image_urls = models.JSONField(default=list, blank=True)
+    publish_ids = models.JSONField(default=dict, blank=True, null=True)
+
+    status = models.IntegerField(default=1, db_index=True)
+    selected_language = models.CharField(max_length=50, default="english")
+    published_at = models.BigIntegerField(null=True, blank=True)
+    
+    # AUDIT FIELDS
+    createdon = models.BigIntegerField(null=True, blank=True)
+    createdby = models.IntegerField(null=True, blank=True)
+    lastmodifiedon = models.BigIntegerField(null=True, blank=True)
+    lastmodifiedby = models.IntegerField(null=True, blank=True)
+    isdeleted = models.IntegerField(default=0)
+    deletedon = models.BigIntegerField(null=True, blank=True)
+    deletedby = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = "tbl_doctor_generated_social_post"
+
+
+# ======================================================================
+# डिजिटल कार्ड: रिव्ह्यू, मेसेज आणि कार्डवरून आलेल्या अपॉइंटमेंट्स
+# (CRM च्या TblLead मध्ये मिसळू नये म्हणून स्वतंत्र टेबल)
+# ======================================================================
+class TblDoctorCardLead(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    profile = models.ForeignKey(TblDoctorBrandProfile, on_delete=models.CASCADE, related_name='card_leads', to_field='udid')
+    lead_type = models.CharField(max_length=20, db_index=True)  # review / message / appointment
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    email = models.CharField(max_length=255, blank=True, null=True)
+    message = models.TextField(blank=True, null=True)
+    rating = models.IntegerField(blank=True, null=True)
+    priority = models.CharField(max_length=20, blank=True, null=True)
+    whatsapp_draft = models.TextField(blank=True, null=True)
+    email_draft = models.TextField(blank=True, null=True)
+
+    appointment_id = models.IntegerField(blank=True, null=True)  # tbldoctorappointments.appointment_id
+    appointment_date = models.CharField(max_length=10, blank=True, null=True)  # YYYY-MM-DD
+    appointment_slot = models.CharField(max_length=50, blank=True, null=True)
+    meeting_mode = models.CharField(max_length=20, blank=True, null=True)
+
+    createdon = models.BigIntegerField(null=True, blank=True)
+    isdeleted = models.IntegerField(default=0)
+
+    class Meta:
+        db_table = 'tbl_doctor_card_lead'

@@ -491,3 +491,22 @@ class EmergencySupportMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = EmergencySupportMessage
         fields = '__all__'
+
+
+
+
+
+class TblDoctorBrandProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TblDoctorBrandProfile
+        fields = '__all__'
+
+class TblDoctorBannerTemplateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TblDoctorBannerTemplate
+        fields = '__all__'
+
+class TblDoctorGeneratedSocialPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TblDoctorGeneratedSocialPost
+        fields = '__all__'        
