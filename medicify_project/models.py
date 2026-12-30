@@ -1689,3 +1689,65 @@ class TblDoctorCardLead(models.Model):
 
     class Meta:
         db_table = 'tbl_doctor_card_lead'
+
+
+# ======================================================================
+# Subscription चे online payment (Razorpay Payment Link)
+# db_constraint=False: डॉक्टर किंवा plan काढण्याच्या जुन्या कामांवर परिणाम होऊ नये, आणि payment ची नोंद कायम राहावी
+# ======================================================================
+class TblSubscriptionPayment(models.Model):
+    STATUS_CHOICES = [
+        ('creating', 'Creating'), ('created', 'Waiting for payment'), ('paid', 'Paid'), ('failed', 'Failed'),
+        ('expired', 'Expired'), ('cancelled', 'Cancelled'), ('review', 'Needs review'), ('refunded', 'Refunded'),
+    ]
+    subscription_payment_id = models.BigAutoField(primary_key=True)
+    doctor_id = models.ForeignKey(Tbldoctors, on_delete=models.DO_NOTHING, db_constraint=False, db_column='doctor_id', related_name='subscription_payments')
+    master_subscription_id = models.ForeignKey(TblMasterSubscription, on_delete=models.DO_NOTHING, db_constraint=False, db_column='master_subscription_id', related_name='subscription_payments')
+    # पैसे मिळाल्यावर सुरू झालेला plan. OneToOne: एका payment ने एकच plan
+    doctor_subscription_id = models.OneToOneField(TblDoctorSubscription, on_delete=models.DO_NOTHING, db_constraint=False, db_column='doctor_subscription_id', null=True, blank=True, related_name='online_payment')
+
+    plan_name = models.CharField(max_length=200)
+    total_days = models.IntegerField()
+    base_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    tax_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    tax_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, default='INR')
+
+    reference_id = models.CharField(max_length=40, unique=True)  # आपला क्रमांक, Razorpay मध्येही दिसतो
+    open_for_doctor = models.IntegerField(null=True, blank=True, unique=True)  # link चालू असेपर्यंत doctor_id; एका डॉक्टरची एकच चालू link
+    razorpay_link_id = models.CharField(max_length=40, null=True, blank=True, unique=True)
+    razorpay_order_id = models.CharField(max_length=40, null=True, blank=True, db_index=True)
+    razorpay_payment_id = models.CharField(max_length=40, null=True, blank=True, unique=True)
+    payment_link_url = models.CharField(max_length=255, null=True, blank=True)
+    payment_method = models.CharField(max_length=30, null=True, blank=True)
+    is_test = models.BooleanField(default=True)
+
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default='creating', db_index=True)
+    status_note = models.CharField(max_length=255, null=True, blank=True)  # अपयशाचे किंवा तपासणीचे कारण
+    paid_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    refunded_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    link_expires_on = models.BigIntegerField(null=True, blank=True)
+    paid_on = models.BigIntegerField(null=True, blank=True)
+    created_on = models.BigIntegerField()
+    last_modified_on = models.BigIntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'tbl_subscription_payment'
+        ordering = ['-subscription_payment_id']
+
+
+class TblSubscriptionPaymentEvent(models.Model):
+    """Payment मध्ये कधी काय झाले याचा इतिहास. नोंदी फक्त जोडल्या जातात."""
+    event_id = models.BigAutoField(primary_key=True)
+    payment = models.ForeignKey(TblSubscriptionPayment, on_delete=models.CASCADE, null=True, blank=True, related_name='events')
+    razorpay_event_id = models.CharField(max_length=80, null=True, blank=True, unique=True)  # तोच webhook पुन्हा आला तर ओळखण्यासाठी
+    event_name = models.CharField(max_length=60)
+    source = models.CharField(max_length=20)  # doctor / webhook / check
+    status_after = models.CharField(max_length=12, null=True, blank=True)
+    detail = models.CharField(max_length=255, null=True, blank=True)
+    created_on = models.BigIntegerField()
+
+    class Meta:
+        db_table = 'tbl_subscription_payment_event'
+        ordering = ['event_id']
